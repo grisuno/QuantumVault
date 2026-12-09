@@ -98,6 +98,12 @@ env:                            ## Create .env from .env.example (if missing) an
 	  echo "GARAGE_ADMIN_TOKEN=$$(openssl rand -hex 32)" >> .env.tmp; \
 	  mv .env.tmp .env; \
 	fi
+	@if ! grep -q '^FLASK_SECRET_KEY=' .env || grep -q '^FLASK_SECRET_KEY=$$' .env; then \
+	  echo "[env] generating FLASK_SECRET_KEY"; \
+	  grep -v '^FLASK_SECRET_KEY=' .env > .env.tmp; \
+	  echo "FLASK_SECRET_KEY=$$(openssl rand -hex 32)" >> .env.tmp; \
+	  mv .env.tmp .env; \
+	fi
 	@echo "[env] syncing tokens into garage.toml (replacing REPLACE_WITH_OPENSSL_RAND_HEX_32) ..."
 	@RPC=$$(grep '^GARAGE_RPC_SECRET=' .env | cut -d= -f2); \
 	 ADM=$$(grep '^GARAGE_ADMIN_TOKEN=' .env | cut -d= -f2); \
